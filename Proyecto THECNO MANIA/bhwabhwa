@@ -1,0 +1,15 @@
+<!-- index.html -->
+<meta name="description" content="TECHNO MANIA: smartphones, tablets, audífonos y más productos electrónicos al mejor precio.">
+
+<!-- productos.html -->
+<meta name="description" content="Catálogo de productos de TECHNO MANIA: smartphones, laptops, periféricos y accesorios.">
+
+<!-- registro.html -->
+<meta name="description" content="Únete al Club TECHNO MANIA y recibe ofertas exclusivas y novedades en tu correo.">
+
+<!-- contacto.html -->
+<meta name="description" content="¿Tienes dudas? Escríbenos y el equipo de TECHNO MANIA te responderá.">
+
+<img src="productos/samsung.webp" alt="Smartphone Samsung Galaxy A27 negro" width="300" height="300" loading="lazy">
+<img src="productos/tablet.webp" alt="Tablet Lenovo M11 con teclado y lápiz táctil" width="300" height="300" loading="lazy">
+<img src="productos/headset.webp" alt="Auriculares Bluetooth 5.3 estilo gamer" width="300" height="300" loading="lazy">
