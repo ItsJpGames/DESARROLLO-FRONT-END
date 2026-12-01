@@ -1,0 +1,386 @@
+// ==========================================================
+// TECHNO MANIA - app.js
+// ==========================================================
+
+// ---------- Utilidades ----------
+function crear(etiqueta, texto, clase) {
+    const nodo = document.createElement(etiqueta);
+    if (texto) nodo.textContent = texto; // textContent: nunca interpreta HTML
+    if (clase) nodo.className = clase;
+    return nodo;
+}
+
+function mostrarMensaje(contenedor, tipo, texto) {
+    contenedor.className = tipo === "error" ? "alerta-error" : "alerta-exito";
+    contenedor.textContent = texto;
+}
+
+function limpiarMensaje(contenedor) {
+    contenedor.className = "";
+    contenedor.replaceChildren();
+}
+
+const esCorreoValido = (c) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c);
+const esTelefonoValido = (t) => /^9\d{8}$/.test(t);
+
+// ---------- Header ----------
+const header = document.getElementById("daHeader");
+if (header) {
+    header.innerHTML = `
+        <a href="index.html" class="logo-link">
+            <img class="logo" src="logo.png" alt="Logo de TECHNO MANIA">
+        </a>
+
+        <nav>
+            <a href="index.html">Inicio</a>
+            <a href="productos.html">Productos</a>
+            <a href="registro.html">Registro</a>
+            <a href="contacto.html">Contacto</a>
+            <a href="carrito.html" class="carrito" aria-label="Ver carrito de compras">
+                <img src="carrito.png" alt="" width="32" height="32">
+                <span id="carritoCantidad">0</span>
+            </a>
+        </nav>
+    `;
+
+    // Marcar la página activa
+    const actual = location.pathname.split("/").pop() || "index.html";
+    document.querySelectorAll("nav a").forEach((a) => {
+        if (a.getAttribute("href") === actual) a.setAttribute("aria-current", "page");
+    });
+}
+// ---------- Footer ----------
+const footer = document.getElementById("daFooter");
+if (footer) {
+    footer.innerHTML = `
+        <div class="footer-contenido">
+            <div class="footer-bloque">
+                <h2>TECHNO MANIA</h2>
+                <p>Todo en productos electrónicos y mucho más.</p>
+            </div>
+
+            <nav class="footer-bloque" aria-label="Enlaces del pie de página">
+                <h2>Enlaces:</h2>
+                <ul>
+                    <li><a href="index.html">Inicio</a></li>
+                    <li><a href="productos.html">Productos</a></li>
+                    <li><a href="registro.html">Registro</a></li>
+                    <li><a href="contacto.html">Contacto</a></li>
+                    <li><a href="carrito.html">Carrito</a></li>
+                </ul>
+            </nav>
+
+            <div class="footer-bloque">
+                <h2>Contáctanos</h2>
+                <ul>
+                    <li><a href="https://wa.me/51987654321" target="_blank" rel="noopener noreferrer">WhatsApp: 987 654 321</a></li>
+                    <li><a href="mailto:contacto@technomania.pe">contacto@technomania.pe</a></li>
+                    <li>Lima, Perú</li>
+                    <li>Lun a Sáb: 9:00 a.m. - 7:00 p.m.</li>
+                </ul>
+            </div>
+        </div>
+
+        <p class="footer-copy">© ${new Date().getFullYear()} ItsJpG Industries. Todos los derechos reservados.</p>
+    `;
+}
+// ---------- Productos (una sola fuente de datos) ----------
+const PRODUCTOS = [
+    { id: 1, nombre: "Smartphone SAMSUNG Galaxy A27", detalle: '6GB + 128GB, negro, pantalla de 6.7" 5G', precio: 1199.00, img: "productos/samsung.webp", alt: "Smartphone Samsung Galaxy A27 negro", destacado: true },
+    { id: 2, nombre: "Tablet Lenovo M11", detalle: "8GB + 128GB, WiFi, con teclado rosa y lápiz táctil", precio: 1079.00, img: "productos/tablet.webp", alt: "Tablet Lenovo M11 con teclado y lápiz táctil", destacado: true },
+    { id: 3, nombre: "Auriculares Bluetooth 5.3", detalle: "Gamer Sport MZ C-2237, sonido estéreo", precio: 25.90, img: "productos/headset.webp", alt: "Auriculares Bluetooth 5.3 estilo gamer", destacado: true },
+    { id: 4, nombre: "Predator Gaming X", detalle: "Laptop gamer", precio: 1299.99, img: "productoGallery/producto2.png", alt: "Laptop gamer Predator Gaming X" },
+    { id: 5, nombre: "SoundWave Pro", detalle: "Auriculares inalámbricos", precio: 89.99, img: "productoGallery/producto3.png", alt: "Auriculares inalámbricos SoundWave Pro" },
+    { id: 6, nombre: "MechaType RGB", detalle: "Teclado mecánico", precio: 69.99, img: "productoGallery/producto4.png", alt: "Teclado mecánico MechaType RGB" },
+    { id: 7, nombre: "Phantom Mouse X", detalle: "Mouse gamer", precio: 39.99, img: "productoGallery/producto5.png", alt: "Mouse gamer Phantom Mouse X" },
+    { id: 8, nombre: "Vision Ultra 27", detalle: "Monitor de alta resolución", precio: 349.99, img: "productoGallery/producto6.png", alt: "Monitor Vision Ultra 27" },
+    { id: 9, nombre: "TabMaster Air", detalle: "Tableta digital", precio: 429.99, img: "productoGallery/producto7.png", alt: "Tablet TabMaster Air" },
+    { id: 10, nombre: "GameCore Wireless", detalle: "Control inalámbrico", precio: 59.99, img: "productoGallery/producto8.png", alt: "Control inalámbrico GameCore Wireless" },
+    { id: 11, nombre: "FlashDrive Ultra 128GB", detalle: "Memoria USB", precio: 19.99, img: "productoGallery/producto9.png", alt: "Memoria USB FlashDrive Ultra de 128 GB" }
+];
+
+const formatoPrecio = (n) =>
+    "S/ " + n.toLocaleString("es-PE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+function crearTarjeta(p, modo) {
+    const tarjeta = crear("article", "", "producto-box");
+
+    const img = document.createElement("img");
+    img.src = p.img;
+    img.alt = p.alt;
+    img.width = 300;
+    img.height = 300;
+    img.loading = "lazy";
+
+    tarjeta.append(img, crear("h3", p.nombre), crear("p", p.detalle), crear("p", formatoPrecio(p.precio), "precio"));
+
+    if (modo === "comprar") {
+        const boton = crear("button", "Comprar", "boton");
+        boton.type = "button";
+        boton.dataset.id = p.id;
+        tarjeta.append(boton);
+    } else {
+        const enlace = crear("a", "Ver producto", "boton");
+        enlace.href = "productos.html";
+        tarjeta.append(enlace);
+    }
+    return tarjeta;
+}
+
+const listaDestacados = document.getElementById("listaDestacados");
+if (listaDestacados) {
+    listaDestacados.append(...PRODUCTOS.filter((p) => p.destacado).map((p) => crearTarjeta(p, "ver")));
+}
+
+const listaProductos = document.getElementById("listaProductos");
+if (listaProductos) {
+    listaProductos.append(...PRODUCTOS.map((p) => crearTarjeta(p, "comprar")));
+}
+
+// ---------- Carrito ----------
+function leerCarrito() {
+    try {
+        return JSON.parse(localStorage.getItem("carrito")) || [];
+    } catch {
+        return [];
+    }
+}
+
+function guardarCarrito(carrito) {
+    try {
+        localStorage.setItem("carrito", JSON.stringify(carrito));
+    } catch {
+        /* si el navegador bloquea el almacenamiento, el carrito dura solo esta visita */
+    }
+}
+
+let carrito = leerCarrito();
+
+function actualizarContador() {
+    const contador = document.getElementById("carritoCantidad");
+    if (contador) contador.textContent = carrito.length;
+}
+actualizarContador();
+
+const avisoCarrito = document.getElementById("avisoCarrito");
+if (listaProductos) {
+    listaProductos.addEventListener("click", (e) => {
+        const boton = e.target.closest("button[data-id]");
+        if (!boton) return;
+
+        const producto = PRODUCTOS.find((p) => p.id === Number(boton.dataset.id));
+        if (!producto) return;
+
+        carrito.push(producto.id);
+        guardarCarrito(carrito);
+        actualizarContador();
+        if (avisoCarrito) mostrarMensaje(avisoCarrito, "exito", `${producto.nombre} se agregó al carrito.`);
+    });
+}
+
+// ---------- Página del carrito ----------
+const listaCarrito = document.getElementById("listaCarrito");
+const resumenCarrito = document.getElementById("resumenCarrito");
+
+// Convierte [1, 1, 3] en [{producto: 1, cantidad: 2}, {producto: 3, cantidad: 1}]
+function contarProductos() {
+    const mapa = new Map();
+    carrito.forEach((id) => mapa.set(id, (mapa.get(id) || 0) + 1));
+    return [...mapa]
+        .map(([id, cantidad]) => ({ producto: PRODUCTOS.find((p) => p.id === id), cantidad }))
+        .filter((linea) => linea.producto); // ignora IDs que ya no existan
+}
+
+function crearBotonCarrito(texto, accion, id, etiqueta, clase) {
+    const boton = crear("button", texto, clase);
+    boton.type = "button";
+    boton.dataset.accion = accion;
+    boton.dataset.id = id;
+    boton.setAttribute("aria-label", etiqueta);
+    return boton;
+}
+
+function crearFila({ producto: p, cantidad }) {
+    const fila = crear("article", "", "carrito-item");
+
+    const img = document.createElement("img");
+    img.src = p.img;
+    img.alt = p.alt;
+    img.width = 80;
+    img.height = 80;
+
+    const info = crear("div");
+    info.append(crear("h2", p.nombre), crear("p", formatoPrecio(p.precio) + " c/u", "carrito-unitario"));
+
+    const cantidadCaja = crear("div", "", "cantidad");
+    cantidadCaja.append(
+        crearBotonCarrito("−", "menos", p.id, `Quitar una unidad de ${p.nombre}`),
+        crear("span", String(cantidad)),
+        crearBotonCarrito("+", "mas", p.id, `Agregar una unidad de ${p.nombre}`)
+    );
+
+    const controles = crear("div", "", "carrito-controles");
+    controles.append(
+        cantidadCaja,
+        crear("strong", formatoPrecio(p.precio * cantidad)),
+        crearBotonCarrito("Quitar", "quitar", p.id, `Quitar ${p.nombre} del carrito`, "btn-texto")
+    );
+
+    fila.append(img, info, controles);
+    return fila;
+}
+
+function renderCarrito() {
+    const lineas = contarProductos();
+    listaCarrito.replaceChildren();
+
+    if (lineas.length === 0) {
+        const vacio = crear("div", "", "carrito-vacio");
+        const enlace = crear("a", "Ver productos", "boton");
+        enlace.href = "productos.html";
+        vacio.append(crear("p", "Tu carrito está vacío."), enlace);
+        listaCarrito.append(vacio);
+        resumenCarrito.hidden = true;
+        return;
+    }
+
+    listaCarrito.append(...lineas.map(crearFila));
+    const total = lineas.reduce((suma, l) => suma + l.producto.precio * l.cantidad, 0);
+    document.getElementById("carritoTotal").textContent = formatoPrecio(total);
+    resumenCarrito.hidden = false;
+}
+
+if (listaCarrito) {
+    renderCarrito();
+
+    listaCarrito.addEventListener("click", (e) => {
+        const boton = e.target.closest("button[data-accion]");
+        if (!boton) return;
+
+        const id = Number(boton.dataset.id);
+        const accion = boton.dataset.accion;
+
+        if (accion === "mas") {
+            carrito.push(id);
+        } else if (accion === "menos") {
+            const posicion = carrito.indexOf(id);
+            if (posicion !== -1) carrito.splice(posicion, 1);
+        } else if (accion === "quitar") {
+            carrito = carrito.filter((x) => x !== id);
+        }
+
+        guardarCarrito(carrito);
+        actualizarContador();
+        limpiarMensaje(avisoCarrito);
+        renderCarrito();
+
+        // Al redibujar, el botón se reemplaza: devolvemos el foco al mismo (útil con teclado)
+        const mismo = listaCarrito.querySelector(`button[data-accion="${accion}"][data-id="${id}"]`);
+        if (mismo) mismo.focus();
+    });
+
+    document.getElementById("vaciarCarrito").addEventListener("click", () => {
+        carrito = [];
+        guardarCarrito(carrito);
+        actualizarContador();
+        limpiarMensaje(avisoCarrito);
+        renderCarrito();
+    });
+
+    document.getElementById("finalizarCompra").addEventListener("click", () => {
+        mostrarMensaje(avisoCarrito, "exito", "Versión de prueba: todavía no hay pagos ni envíos. ¡Pronto estará disponible!");
+    });
+}
+
+// ---------- Contacto ----------
+const formularioContacto = document.getElementById("formularioContacto");
+const mensajeContacto = document.getElementById("mensajeContacto");
+
+if (formularioContacto) {
+    formularioContacto.addEventListener("input", () => limpiarMensaje(mensajeContacto));
+
+    formularioContacto.addEventListener("submit", (e) => {
+        e.preventDefault();
+
+        const nombre = document.getElementById("nombreContacto").value.trim();
+        const correo = document.getElementById("correoContacto").value.trim();
+        const mensaje = document.getElementById("mensajeConsulta").value.trim();
+
+        if (!nombre || !correo || !mensaje) {
+            mostrarMensaje(mensajeContacto, "error", "⚠️ Por favor, completa todos los campos.");
+            return;
+        }
+        if (!esCorreoValido(correo)) {
+            mostrarMensaje(mensajeContacto, "error", "⚠️ Ingresa un correo válido, por ejemplo juan@ejemplo.com.");
+            return;
+        }
+        if (mensaje.length < 10) {
+            mostrarMensaje(mensajeContacto, "error", "⚠️ Cuéntanos un poco más: el mensaje debe tener al menos 10 caracteres.");
+            return;
+        }
+
+        // Aquí iría el envío real a un servidor.
+        mostrarMensaje(mensajeContacto, "exito", "¡Gracias por escribirnos! Tu mensaje fue recibido (versión de prueba: aún no se envía a ningún servidor).");
+        formularioContacto.reset();
+    });
+}
+
+// ---------- Registro ----------
+const formularioRegistro = document.getElementById("formularioRegistro");
+const mensajeFormulario = document.getElementById("mensajeFormulario");
+
+if (formularioRegistro) {
+    const campoNumero = document.getElementById("numero");
+
+    // Solo deja escribir dígitos en el celular
+    campoNumero.addEventListener("input", () => {
+        campoNumero.value = campoNumero.value.replace(/\D/g, "");
+    });
+
+    formularioRegistro.addEventListener("input", () => limpiarMensaje(mensajeFormulario));
+
+    formularioRegistro.addEventListener("submit", (e) => {
+        e.preventDefault();
+
+        const nombre = document.getElementById("nombre").value.trim();
+        const correo = document.getElementById("correo").value.trim();
+        const numero = campoNumero.value.trim();
+        const acepta = document.getElementById("consentimiento").checked;
+
+        if (!nombre || !correo || !numero) {
+            mostrarMensaje(mensajeFormulario, "error", "⚠️ Por favor, completa todos los campos para unirte a TECHNO MANIA.");
+            return;
+        }
+        if (nombre.length < 3) {
+            mostrarMensaje(mensajeFormulario, "error", "⚠️ El nombre debe tener al menos 3 caracteres.");
+            return;
+        }
+        if (!esCorreoValido(correo)) {
+            mostrarMensaje(mensajeFormulario, "error", "⚠️ Ingresa un correo válido, por ejemplo juan@ejemplo.com.");
+            return;
+        }
+        if (!esTelefonoValido(numero)) {
+            mostrarMensaje(mensajeFormulario, "error", "⚠️ Ingresa un celular válido: 9 dígitos que empiecen con 9.");
+            return;
+        }
+        if (!acepta) {
+            mostrarMensaje(mensajeFormulario, "error", "⚠️ Debes aceptar el uso de tus datos para unirte al Club.");
+            return;
+        }
+
+        // Éxito: se arma con nodos de texto (sin innerHTML), así no hay XSS
+        mensajeFormulario.className = "alerta-exito";
+        mensajeFormulario.replaceChildren();
+
+        const detalle = crear("p");
+        detalle.append("Registramos tu correo: ", crear("strong", correo));
+
+        mensajeFormulario.append(
+            crear("h3", `¡Bienvenido al Club, ${nombre}! 🎉`),
+            detalle,
+            crear("small", "Versión de prueba: tus datos aún no se guardan en ningún servidor.")
+        );
+
+        formularioRegistro.reset();
+    });
+}

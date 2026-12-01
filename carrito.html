@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carrito - TECHNO MANIA</title>
+    <meta name="description" content="Revisa los productos de tu carrito en TECHNO MANIA.">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header id="daHeader"></header>
+
+    <main>
+        <section class="pagina-carrito">
+            <h1>Tu carrito</h1>
+
+            <div id="listaCarrito"></div>
+
+            <div id="resumenCarrito" class="carrito-resumen" hidden>
+                <p class="carrito-total">Total: <strong id="carritoTotal">S/ 0.00</strong></p>
+                <div class="carrito-acciones">
+                    <button type="button" class="boton" id="finalizarCompra">Finalizar compra</button>
+                    <button type="button" class="btn-texto" id="vaciarCarrito">Vaciar carrito</button>
+                </div>
+            </div>
+
+            <div id="avisoCarrito" role="status" aria-live="polite"></div>
+        </section>
+    </main>
+
+    <footer id="daFooter"></footer>
+    <script src="app.js"></script>
+</body>
+</html>
