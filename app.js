@@ -28,7 +28,7 @@ const header = document.getElementById("daHeader");
 if (header) {
     header.innerHTML = `
         <a href="index.html" class="logo-link">
-            <img class="logo" src="logo.png" alt="Logo de TECHNO MANIA">
+            <img class="logo" src="productos/logo.png" alt="Logo de TECHNO MANIA">
         </a>
 
         <nav>
@@ -37,7 +37,7 @@ if (header) {
             <a href="registro.html">Registro</a>
             <a href="contacto.html">Contacto</a>
             <a href="carrito.html" class="carrito" aria-label="Ver carrito de compras">
-                <img src="carrito.png" alt="" width="32" height="32">
+                <img src="productos/carrito.png" alt="" width="32" height="32">
                 <span id="carritoCantidad">0</span>
             </a>
         </nav>
@@ -89,14 +89,14 @@ const PRODUCTOS = [
     { id: 1, nombre: "Smartphone SAMSUNG Galaxy A27", detalle: '6GB + 128GB, negro, pantalla de 6.7" 5G', precio: 1199.00, img: "productos/samsung.webp", alt: "Smartphone Samsung Galaxy A27 negro", destacado: true },
     { id: 2, nombre: "Tablet Lenovo M11", detalle: "8GB + 128GB, WiFi, con teclado rosa y lápiz táctil", precio: 1079.00, img: "productos/tablet.webp", alt: "Tablet Lenovo M11 con teclado y lápiz táctil", destacado: true },
     { id: 3, nombre: "Auriculares Bluetooth 5.3", detalle: "Gamer Sport MZ C-2237, sonido estéreo", precio: 25.90, img: "productos/headset.webp", alt: "Auriculares Bluetooth 5.3 estilo gamer", destacado: true },
-    { id: 4, nombre: "Predator Gaming X", detalle: "Laptop gamer", precio: 1299.99, img: "productoGallery/producto2.png", alt: "Laptop gamer Predator Gaming X" },
-    { id: 5, nombre: "SoundWave Pro", detalle: "Auriculares inalámbricos", precio: 89.99, img: "productoGallery/producto3.png", alt: "Auriculares inalámbricos SoundWave Pro" },
-    { id: 6, nombre: "MechaType RGB", detalle: "Teclado mecánico", precio: 69.99, img: "productoGallery/producto4.png", alt: "Teclado mecánico MechaType RGB" },
-    { id: 7, nombre: "Phantom Mouse X", detalle: "Mouse gamer", precio: 39.99, img: "productoGallery/producto5.png", alt: "Mouse gamer Phantom Mouse X" },
-    { id: 8, nombre: "Vision Ultra 27", detalle: "Monitor de alta resolución", precio: 349.99, img: "productoGallery/producto6.png", alt: "Monitor Vision Ultra 27" },
-    { id: 9, nombre: "TabMaster Air", detalle: "Tableta digital", precio: 429.99, img: "productoGallery/producto7.png", alt: "Tablet TabMaster Air" },
-    { id: 10, nombre: "GameCore Wireless", detalle: "Control inalámbrico", precio: 59.99, img: "productoGallery/producto8.png", alt: "Control inalámbrico GameCore Wireless" },
-    { id: 11, nombre: "FlashDrive Ultra 128GB", detalle: "Memoria USB", precio: 19.99, img: "productoGallery/producto9.png", alt: "Memoria USB FlashDrive Ultra de 128 GB" }
+    { id: 4, nombre: "Predator Gaming X", detalle: "Laptop gamer", precio: 1299.99, img: "productos/producto2.webp", alt: "Laptop gamer Predator Gaming X" },
+    { id: 5, nombre: "SoundWave Pro", detalle: "Auriculares inalámbricos", precio: 89.99, img: "productos/producto3.webp", alt: "Auriculares inalámbricos SoundWave Pro" },
+    { id: 6, nombre: "MechaType RGB", detalle: "Teclado mecánico", precio: 69.99, img: "productos/producto4.webp", alt: "Teclado mecánico MechaType RGB" },
+    { id: 7, nombre: "Phantom Mouse X", detalle: "Mouse gamer", precio: 39.99, img: "productos/producto5.webp", alt: "Mouse gamer Phantom Mouse X" },
+    { id: 8, nombre: "Vision Ultra 27", detalle: "Monitor de alta resolución", precio: 349.99, img: "productos/producto6.webp", alt: "Monitor Vision Ultra 27" },
+    { id: 9, nombre: "TabMaster Air", detalle: "Tableta digital", precio: 429.99, img: "productos/producto7.webp", alt: "Tablet TabMaster Air" },
+    { id: 10, nombre: "GameCore Wireless", detalle: "Control inalámbrico", precio: 59.99, img: "productos/producto8.webp", alt: "Control inalámbrico GameCore Wireless" },
+    { id: 11, nombre: "FlashDrive Ultra 128GB", detalle: "Memoria USB", precio: 19.99, img: "productos/producto9.webp", alt: "Memoria USB FlashDrive Ultra de 128 GB" }
 ];
 
 const formatoPrecio = (n) =>
