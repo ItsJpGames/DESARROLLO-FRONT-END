@@ -25,6 +25,7 @@ const esTelefonoValido = (t) => /^9\d{8}$/.test(t);
 
 // ---------- Header ----------
 const header = document.getElementById("daHeader");
+// Se arma el header con innerHTML para que sea más fácil de mantener
 if (header) {
     header.innerHTML = `
         <a href="index.html" class="logo-link">
@@ -43,7 +44,7 @@ if (header) {
         </nav>
     `;
 
-    // Marcar la página activa
+    // Marcar la página activa en el menú (para accesibilidad)
     const actual = location.pathname.split("/").pop() || "index.html";
     document.querySelectorAll("nav a").forEach((a) => {
         if (a.getAttribute("href") === actual) a.setAttribute("aria-current", "page");
@@ -73,7 +74,7 @@ if (footer) {
             <div class="footer-bloque">
                 <h2>Contáctanos</h2>
                 <ul>
-                    <li><a href="https://wa.me/51987654321" target="_blank" rel="noopener noreferrer">WhatsApp: 987 654 321</a></li>
+                    <li><a href="https://wa.me/51987654321" target="_blank" rel="noopener noreferrer">WhatsApp: 987 987 987</a></li>
                     <li><a href="mailto:contacto@technomania.pe">contacto@technomania.pe</a></li>
                     <li>Lima, Perú</li>
                     <li>Lun a Sáb: 9:00 a.m. - 7:00 p.m.</li>
@@ -85,6 +86,7 @@ if (footer) {
     `;
 }
 // ---------- Productos (una sola fuente de datos) ----------
+// PLANES DE AGREGAR MAS PRODUCTOS
 const PRODUCTOS = [
     { id: 1, nombre: "Smartphone SAMSUNG Galaxy A27", detalle: '6GB + 128GB, negro, pantalla de 6.7" 5G', precio: 1199.00, img: "productos/samsung.webp", alt: "Smartphone Samsung Galaxy A27 negro", destacado: true },
     { id: 2, nombre: "Tablet Lenovo M11", detalle: "8GB + 128GB, WiFi, con teclado rosa y lápiz táctil", precio: 1079.00, img: "productos/tablet.webp", alt: "Tablet Lenovo M11 con teclado y lápiz táctil", destacado: true },
@@ -126,7 +128,8 @@ function crearTarjeta(p, modo) {
     }
     return tarjeta;
 }
-
+// ---------- Página de productos ----------
+// Se muestran todos los productos, y los destacados en la página de inicio
 const listaDestacados = document.getElementById("listaDestacados");
 if (listaDestacados) {
     listaDestacados.append(...PRODUCTOS.filter((p) => p.destacado).map((p) => crearTarjeta(p, "ver")));
@@ -249,7 +252,8 @@ function renderCarrito() {
     document.getElementById("carritoTotal").textContent = formatoPrecio(total);
     resumenCarrito.hidden = false;
 }
-
+// ---------- Página del carrito: eventos ----------
+// Se ejecuta solo si existe la lista del carrito (estamos en la página carrito.html)
 if (listaCarrito) {
     renderCarrito();
 
