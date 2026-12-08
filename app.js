@@ -23,6 +23,36 @@ function limpiarMensaje(contenedor) {
 const esCorreoValido = (c) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c);
 const esTelefonoValido = (t) => /^9\d{8}$/.test(t);
 
+// ---------- Sesión y Usuarios (localStorage) ----------
+function leerUsuarios() {
+    try {
+        return JSON.parse(localStorage.getItem("usuarios")) || [];
+    } catch {
+        return [];
+    }
+}
+
+function guardarUsuarios(usuarios) {
+    try {
+        localStorage.setItem("usuarios", JSON.stringify(usuarios));
+    } catch {}
+}
+
+function leerSesion() {
+    try {
+        return JSON.parse(localStorage.getItem("sesionActiva")) || null;
+    } catch {
+        return null;
+    }
+}
+
+function guardarSesion(usuario) {
+    try {
+        if (usuario) localStorage.setItem("sesionActiva", JSON.stringify(usuario));
+        else localStorage.removeItem("sesionActiva");
+    } catch {}
+}
+
 // ---------- Header ----------
 const header = document.getElementById("daHeader");
 // Se arma el header con innerHTML para que sea más fácil de mantener
