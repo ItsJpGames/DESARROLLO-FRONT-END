@@ -54,7 +54,6 @@ function guardarSesion(usuario) {
 }
 
 // ---------- Header ----------
-
 const header = document.getElementById("daHeader");
 if (header) {
     const sesion = leerSesion();
@@ -92,12 +91,6 @@ if (header) {
     }
 }
 
-    // Marcar la página activa en el menú (para accesibilidad)
-    const actual = location.pathname.split("/").pop() || "index.html";
-    document.querySelectorAll("nav a").forEach((a) => {
-        if (a.getAttribute("href") === actual) a.setAttribute("aria-current", "page");
-    });
-}
 // ---------- Footer ----------
 const footer = document.getElementById("daFooter");
 if (footer) {
@@ -133,8 +126,8 @@ if (footer) {
         <p class="footer-copy">© ${new Date().getFullYear()} ItsJpG Industries. Todos los derechos reservados.</p>
     `;
 }
+
 // ---------- Productos (una sola fuente de datos) ----------
-// PLANES DE AGREGAR MAS PRODUCTOS
 const PRODUCTOS = [
     { id: 1, nombre: "Smartphone SAMSUNG Galaxy A27", detalle: '6GB + 128GB, negro, pantalla de 6.7" 5G', precio: 1199.00, img: "productos/samsung.webp", alt: "Smartphone Samsung Galaxy A27 negro", destacado: true },
     { id: 2, nombre: "Tablet Lenovo M11", detalle: "8GB + 128GB, WiFi, con teclado rosa y lápiz táctil", precio: 1079.00, img: "productos/tablet.webp", alt: "Tablet Lenovo M11 con teclado y lápiz táctil", destacado: true },
@@ -176,8 +169,8 @@ function crearTarjeta(p, modo) {
     }
     return tarjeta;
 }
+
 // ---------- Página de productos ----------
-// Se muestran todos los productos, y los destacados en la página de inicio
 const listaDestacados = document.getElementById("listaDestacados");
 if (listaDestacados) {
     listaDestacados.append(...PRODUCTOS.filter((p) => p.destacado).map((p) => crearTarjeta(p, "ver")));
@@ -200,9 +193,7 @@ function leerCarrito() {
 function guardarCarrito(carrito) {
     try {
         localStorage.setItem("carrito", JSON.stringify(carrito));
-    } catch {
-        /* si el navegador bloquea el almacenamiento, el carrito dura solo esta visita */
-    }
+    } catch {}
 }
 
 let carrito = leerCarrito();
@@ -233,13 +224,12 @@ if (listaProductos) {
 const listaCarrito = document.getElementById("listaCarrito");
 const resumenCarrito = document.getElementById("resumenCarrito");
 
-// Convierte [1, 1, 3] en [{producto: 1, cantidad: 2}, {producto: 3, cantidad: 1}]
 function contarProductos() {
     const mapa = new Map();
     carrito.forEach((id) => mapa.set(id, (mapa.get(id) || 0) + 1));
     return [...mapa]
         .map(([id, cantidad]) => ({ producto: PRODUCTOS.find((p) => p.id === id), cantidad }))
-        .filter((linea) => linea.producto); // ignora IDs que ya no existan
+        .filter((linea) => linea.producto);
 }
 
 function crearBotonCarrito(texto, accion, id, etiqueta, clase) {
@@ -283,6 +273,9 @@ function crearFila({ producto: p, cantidad }) {
 
 function renderCarrito() {
     const lineas = contarProductos();
+    const sesion = leerSesion();
+    const datosCliente = document.getElementById("datosClientePedido");
+    const btnFinalizar = document.getElementById("finalizarCompra");
     listaCarrito.replaceChildren();
 
     if (lineas.length === 0) {
@@ -298,10 +291,30 @@ function renderCarrito() {
     listaCarrito.append(...lineas.map(crearFila));
     const total = lineas.reduce((suma, l) => suma + l.producto.precio * l.cantidad, 0);
     document.getElementById("carritoTotal").textContent = formatoPrecio(total);
+
+    if (datosCliente && btnFinalizar) {
+        if (sesion) {
+            datosCliente.className = "cliente-pedido-box";
+            datosCliente.replaceChildren(
+                crear("strong", "Datos del cliente para el pedido:"),
+                crear("p", `Nombre: ${sesion.nombre}`),
+                crear("p", `Correo: ${sesion.correo} | Celular: ${sesion.numero}`)
+            );
+            btnFinalizar.textContent = "Finalizar compra";
+        } else {
+            datosCliente.className = "cliente-pedido-box sin-sesion";
+            datosCliente.replaceChildren(
+                crear("strong", "Inicia sesión o regístrate para comprar"),
+                crear("p", "Para registrar tu pedido necesitamos tus datos de cliente.")
+            );
+            btnFinalizar.textContent = "Ir a iniciar sesión / registrarme";
+        }
+    }
+
     resumenCarrito.hidden = false;
 }
+
 // ---------- Página del carrito: eventos ----------
-// Se ejecuta solo si existe la lista del carrito (estamos en la página carrito.html)
 if (listaCarrito) {
     renderCarrito();
 
@@ -326,7 +339,6 @@ if (listaCarrito) {
         limpiarMensaje(avisoCarrito);
         renderCarrito();
 
-        // Al redibujar, el botón se reemplaza: devolvemos el foco al mismo (útil con teclado)
         const mismo = listaCarrito.querySelector(`button[data-accion="${accion}"][data-id="${id}"]`);
         if (mismo) mismo.focus();
     });
@@ -340,7 +352,25 @@ if (listaCarrito) {
     });
 
     document.getElementById("finalizarCompra").addEventListener("click", () => {
-        mostrarMensaje(avisoCarrito, "exito", "Versión de prueba: todavía no hay pagos ni envíos. ¡Pronto estará disponible!");
+        const sesion = leerSesion();
+
+        if (!sesion) {
+            sessionStorage.setItem("volverAlCarrito", "true");
+            location.href = "registro.html";
+            return;
+        }
+
+        const totalTexto = document.getElementById("carritoTotal").textContent;
+        carrito = [];
+        guardarCarrito(carrito);
+        actualizarContador();
+        renderCarrito();
+
+        mostrarMensaje(
+            avisoCarrito,
+            "exito",
+            `¡Pedido registrado a nombre de ${sesion.nombre} (${sesion.correo}) por ${totalTexto}! Nos comunicaremos al ${sesion.numero}.`
+        );
     });
 }
 
@@ -371,7 +401,6 @@ if (formularioContacto) {
             return;
         }
 
-        // Aquí iría el envío real a un servidor.
         mostrarMensaje(mensajeContacto, "exito", "¡Gracias por escribirnos! Tu mensaje fue recibido (versión de prueba: aún no se envía a ningún servidor).");
         formularioContacto.reset();
     });
