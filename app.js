@@ -54,9 +54,12 @@ function guardarSesion(usuario) {
 }
 
 // ---------- Header ----------
+
 const header = document.getElementById("daHeader");
-// Se arma el header con innerHTML para que sea más fácil de mantener
 if (header) {
+    const sesion = leerSesion();
+    const primerNombre = sesion ? sesion.nombre.split(" ")[0] : "";
+
     header.innerHTML = `
         <a href="index.html" class="logo-link">
             <img class="logo" src="productos/logo.png" alt="Logo de TECHNO MANIA">
@@ -65,14 +68,29 @@ if (header) {
         <nav>
             <a href="index.html">Inicio</a>
             <a href="productos.html">Productos</a>
-            <a href="registro.html">Registro</a>
+            <a href="registro.html">${sesion ? "Mi cuenta" : "Registro"}</a>
             <a href="contacto.html">Contacto</a>
             <a href="carrito.html" class="carrito" aria-label="Ver carrito de compras">
                 <img src="productos/carrito.png" alt="" width="32" height="32">
                 <span id="carritoCantidad">0</span>
             </a>
+            ${sesion ? `<span class="usuario-sesion">Hola, ${primerNombre} <button type="button" id="btnCerrarSesion" class="btn-salir">Salir</button></span>` : ""}
         </nav>
     `;
+
+    const actual = location.pathname.split("/").pop() || "index.html";
+    document.querySelectorAll("nav a").forEach((a) => {
+        if (a.getAttribute("href") === actual) a.setAttribute("aria-current", "page");
+    });
+
+    const btnCerrarSesion = document.getElementById("btnCerrarSesion");
+    if (btnCerrarSesion) {
+        btnCerrarSesion.addEventListener("click", () => {
+            guardarSesion(null);
+            location.reload();
+        });
+    }
+}
 
     // Marcar la página activa en el menú (para accesibilidad)
     const actual = location.pathname.split("/").pop() || "index.html";
