@@ -377,14 +377,37 @@ if (formularioContacto) {
     });
 }
 
-// ---------- Registro ----------
+// ---------- Registro e Inicio de Sesión ----------
 const formularioRegistro = document.getElementById("formularioRegistro");
+const formularioLogin = document.getElementById("formularioLogin");
 const mensajeFormulario = document.getElementById("mensajeFormulario");
+const tabRegistro = document.getElementById("tabRegistro");
+const tabLogin = document.getElementById("tabLogin");
+const panelRegistro = document.getElementById("panelRegistro");
+const panelLogin = document.getElementById("panelLogin");
+
+if (tabRegistro && tabLogin && panelRegistro && panelLogin) {
+    tabRegistro.addEventListener("click", () => {
+        tabRegistro.classList.add("activo");
+        tabLogin.classList.remove("activo");
+        panelRegistro.hidden = false;
+        panelLogin.hidden = true;
+        limpiarMensaje(mensajeFormulario);
+    });
+
+    tabLogin.addEventListener("click", () => {
+        tabLogin.classList.add("activo");
+        tabRegistro.classList.remove("activo");
+        panelLogin.hidden = false;
+        panelRegistro.hidden = true;
+        limpiarMensaje(mensajeFormulario);
+    });
+}
 
 if (formularioRegistro) {
     const campoNumero = document.getElementById("numero");
+    const campoPassword = document.getElementById("password");
 
-    // Solo deja escribir dígitos en el celular
     campoNumero.addEventListener("input", () => {
         campoNumero.value = campoNumero.value.replace(/\D/g, "");
     });
@@ -395,12 +418,13 @@ if (formularioRegistro) {
         e.preventDefault();
 
         const nombre = document.getElementById("nombre").value.trim();
-        const correo = document.getElementById("correo").value.trim();
+        const correo = document.getElementById("correo").value.trim().toLowerCase();
         const numero = campoNumero.value.trim();
+        const password = campoPassword.value;
         const acepta = document.getElementById("consentimiento").checked;
 
-        if (!nombre || !correo || !numero) {
-            mostrarMensaje(mensajeFormulario, "error", "⚠️ Por favor, completa todos los campos para unirte a TECHNO MANIA.");
+        if (!nombre || !correo || !numero || !password) {
+            mostrarMensaje(mensajeFormulario, "error", "⚠️ Por favor, completa todos los campos.");
             return;
         }
         if (nombre.length < 3) {
@@ -415,24 +439,62 @@ if (formularioRegistro) {
             mostrarMensaje(mensajeFormulario, "error", "⚠️ Ingresa un celular válido: 9 dígitos que empiecen con 9.");
             return;
         }
+        if (password.length < 6) {
+            mostrarMensaje(mensajeFormulario, "error", "⚠️ La contraseña debe tener al menos 6 caracteres.");
+            return;
+        }
         if (!acepta) {
-            mostrarMensaje(mensajeFormulario, "error", "⚠️ Debes aceptar el uso de tus datos para unirte al Club.");
+            mostrarMensaje(mensajeFormulario, "error", "⚠️ Debes aceptar el uso de tus datos para continuar.");
             return;
         }
 
-        // Éxito: se arma con nodos de texto (sin innerHTML), así no hay XSS
-        mensajeFormulario.className = "alerta-exito";
-        mensajeFormulario.replaceChildren();
+        const usuarios = leerUsuarios();
+        if (usuarios.some((u) => u.correo === correo)) {
+            mostrarMensaje(mensajeFormulario, "error", "⚠️ Ese correo ya está registrado. Ingresa en 'Iniciar sesión'.");
+            return;
+        }
 
-        const detalle = crear("p");
-        detalle.append("Registramos tu correo: ", crear("strong", correo));
+        const nuevoUsuario = { nombre, correo, numero, password };
+        usuarios.push(nuevoUsuario);
+        guardarUsuarios(usuarios);
+        guardarSesion(nuevoUsuario);
 
-        mensajeFormulario.append(
-            crear("h3", `¡Bienvenido al Club, ${nombre}! 🎉`),
-            detalle,
-            crear("small", "Versión de prueba: tus datos aún no se guardan en ningún servidor.")
-        );
+        if (sessionStorage.getItem("volverAlCarrito") === "true") {
+            sessionStorage.removeItem("volverAlCarrito");
+            location.href = "carrito.html";
+            return;
+        }
 
+        mostrarMensaje(mensajeFormulario, "exito", `¡Cuenta creada con éxito, ${nombre}! Ya puedes realizar tus compras.`);
         formularioRegistro.reset();
+        setTimeout(() => location.reload(), 1000);
+    });
+}
+
+if (formularioLogin) {
+    formularioLogin.addEventListener("input", () => limpiarMensaje(mensajeFormulario));
+
+    formularioLogin.addEventListener("submit", (e) => {
+        e.preventDefault();
+
+        const correo = document.getElementById("correoLogin").value.trim().toLowerCase();
+        const password = document.getElementById("passwordLogin").value;
+
+        const usuario = leerUsuarios().find((u) => u.correo === correo && u.password === password);
+        if (!usuario) {
+            mostrarMensaje(mensajeFormulario, "error", "⚠️ Correo o contraseña incorrectos.");
+            return;
+        }
+
+        guardarSesion(usuario);
+
+        if (sessionStorage.getItem("volverAlCarrito") === "true") {
+            sessionStorage.removeItem("volverAlCarrito");
+            location.href = "carrito.html";
+            return;
+        }
+
+        mostrarMensaje(mensajeFormulario, "exito", `¡Bienvenido de nuevo, ${usuario.nombre}!`);
+        setTimeout(() => location.reload(), 800);
     });
 }
